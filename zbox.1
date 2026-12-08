@@ -1,0 +1,98 @@
+.Dd December 8, 2026
+.Dt ZBOX 1
+.Os
+.Sh NAME
+.Nm zbox
+.Nd minimal static multicall POSIX and GNU-flavored coreutils
+.Sh SYNOPSIS
+.Nm
+.Ar applet
+.Op Ar arg ...
+.Nm
+.Op Fl h | Fl -help
+.Nm
+.Op Fl v | Fl -version
+.Nm
+.Fl -list
+.Nm
+.Fl -install
+.Op Fl f | Fl -force
+.Op Fl r | Fl -relative
+.Op Fl -target Ns = Ns Ar path
+.Ar dir
+.Nm
+.Fl -uninstall
+.Ar dir
+.Sh DESCRIPTION
+.Nm
+is a single static PIE multicall binary written in pure Zig (no libc, no
+external dependencies) implementing 131 POSIX and GNU-flavored coreutils,
+text processing, archiving, and system utilities.
+.Pp
+When invoked via a symlink whose basename matches an applet name,
+.Nm
+dispatches directly to that applet.
+Otherwise, the first argument selects the applet to execute.
+.Sh OPTIONS
+.Bl -tag -width Ds
+.It Fl h , Fl -help
+Display usage information and list all compiled-in applets.
+.It Fl v , Fl -version
+Print version information and exit.
+.It Fl -list
+Print the names of all compiled-in applets, one per line.
+.It Fl -install Oo Fl f Oc Oo Fl r Oc Oo Fl -target Ns = Ns Ar path Oc Ar dir
+Create symlinks for every compiled-in applet inside
+.Ar dir .
+Use
+.Fl f
+to overwrite existing symlinks,
+.Fl r
+to point symlinks to
+.Pa zbox
+(suitable for
+.Ev DESTDIR
+and packaging), or
+.Fl -target Ns = Ns Ar path
+for a custom symlink target.
+.It Fl -uninstall Ar dir
+Remove symlinks in
+.Ar dir
+whose target basename is
+.Pa zbox .
+.El
+.Sh APPLETS
+.Ss File, Archive, and Compression
+.Ic chgrp , chmod , chown , cmp , cp , dd , df , diff , du , fallocate ,
+.Ic find , gunzip , gzip , install , link , ln , ls , mkdir , mkfifo , mknod ,
+.Ic mktemp , mv , patch , pathchk , pwd , readlink , realpath , rm , rmdir ,
+.Ic shred , split , stat , sync , tar , touch , truncate , unlink , zcat
+.Ss Text, Data, and Regex Processing
+.Ic awk , cal , cat , column , comm , cut , echo , egrep , expand , factor ,
+.Ic fgrep , fmt , fold , grep , hd , head , hexdump , join , nl , od , paste ,
+.Ic printf , rev , sed , shuf , sort , strings , tac , tail , tee , tr ,
+.Ic tsort , unexpand , uniq , wc , xxd
+.Ss Hashes and Encoding
+.Ic b2sum , base32 , base64 , cksum , md5 , md5sum , sha1 , sha1sum ,
+.Ic sha224sum , sha256 , sha256sum , sha384sum , sha512 , sha512sum
+.Ss System, Processes, and Shell
+.Ic [ , arch , basename , chroot , clear , date , dirname , env , expr ,
+.Ic false , flock , free , getopt , groups , hostname , id , kill , killall ,
+.Ic logname , nice , nohup , nproc , pgrep , pidof , pkill , printenv ,
+.Ic ps , renice , seq , setsid , sleep , test , time , timeout , true , tty ,
+.Ic uname , uptime , watch , which , whoami , xargs , yes
+.Sh EXAMPLES
+Run an applet directly:
+.Bd -literal -offset indent
+zbox ls -la
+zbox tar czf archive.tar.gz src/
+.Ed
+.Pp
+Use the isolated applet directory without replacing system utilities:
+.Bd -literal -offset indent
+export PATH="/usr/lib/zbox/bin:$PATH"
+.Ed
+.Sh AUTHORS
+.An pdlayer
+.Sh LICENSE
+BSD-3-Clause
