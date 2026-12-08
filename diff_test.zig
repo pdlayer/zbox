@@ -761,6 +761,10 @@ const cases = [_]Case{
     .{ .name = "patch unified", .applet = "patch", .args = &.{ "-s", "-p0", "-o", "patched.txt" }, .setup = setupSampleFiles, .stdin = "--- a.txt\n+++ a.txt\n@@ -1,3 +1,3 @@\n alpha\n-beta\n+BETA\n gamma\n", .compare_fs = true },
     .{ .name = "zcat gzipped", .applet = "zcat", .args = &.{}, .stdin = "\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xcb\x48\xcd\xc9\xc9\xe7\x02\x00\x20\x30\x3a\x36\x06\x00\x00\x00" },
     .{ .name = "gunzip -c", .applet = "gunzip", .args = &.{"-c"}, .stdin = "\x1f\x8b\x08\x00\x00\x00\x00\x00\x00\x03\xcb\x48\xcd\xc9\xc9\xe7\x02\x00\x20\x30\x3a\x36\x06\x00\x00\x00" },
+
+    // Phase 10: rm safety refusals (only safe relative paths in diff-test; '/' and '///' are unit-tested in applets/rm/main.zig)
+    .{ .name = "rm -rf dot", .applet = "rm", .args = &.{ "-rf", "." }, .expect_error = true },
+    .{ .name = "rm -rf dotdot", .applet = "rm", .args = &.{ "-rf", ".." }, .expect_error = true },
 };
 
 test "differential parity against reference backends" {

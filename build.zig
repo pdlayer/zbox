@@ -110,6 +110,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "split", .opt_name = "split" },
     .{ .cli_name = "stat", .opt_name = "stat" },
     .{ .cli_name = "strings", .opt_name = "strings" },
+    .{ .cli_name = "stty", .opt_name = "stty" },
     .{ .cli_name = "sync", .opt_name = "sync" },
     .{ .cli_name = "tac", .opt_name = "tac" },
     .{ .cli_name = "tail", .opt_name = "tail" },
@@ -128,6 +129,8 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "unexpand", .opt_name = "unexpand" },
     .{ .cli_name = "uniq", .opt_name = "uniq" },
     .{ .cli_name = "unlink", .opt_name = "unlink" },
+    .{ .cli_name = "unxz", .opt_name = "unxz" },
+    .{ .cli_name = "unzstd", .opt_name = "unzstd" },
     .{ .cli_name = "uptime", .opt_name = "uptime" },
     .{ .cli_name = "watch", .opt_name = "watch" },
     .{ .cli_name = "wc", .opt_name = "wc" },
@@ -135,8 +138,12 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "whoami", .opt_name = "whoami" },
     .{ .cli_name = "xargs", .opt_name = "xargs" },
     .{ .cli_name = "xxd", .opt_name = "xxd" },
+    .{ .cli_name = "xz", .opt_name = "xz" },
+    .{ .cli_name = "xzcat", .opt_name = "xzcat" },
     .{ .cli_name = "yes", .opt_name = "yes" },
     .{ .cli_name = "zcat", .opt_name = "zcat" },
+    .{ .cli_name = "zstd", .opt_name = "zstd" },
+    .{ .cli_name = "zstdcat", .opt_name = "zstdcat" },
 };
 
 pub fn build(b: *std.Build) void {
@@ -156,7 +163,7 @@ pub fn build(b: *std.Build) void {
     ) orelse "auto";
 
     const build_options = b.addOptions();
-    build_options.addOption([]const u8, "version", "0.7.0");
+    build_options.addOption([]const u8, "version", "0.8.0");
 
     var enabled: [all_applets.len]bool = @splat(false);
     if (std.mem.eql(u8, applets_opt, "all")) {

@@ -4,6 +4,8 @@ const build_options = @import("build_options");
 const Context = @import("../../ctx.zig").Context;
 const Applet = @import("../../registry.zig").Applet;
 const gzip = @import("../gzip/main.zig");
+const xz = @import("../xz/main.zig");
+const zstd = @import("../zstd/main.zig");
 const flate = std.compress.flate;
 
 pub const applet: Applet = .{
@@ -20,6 +22,8 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
     var chdir_path: ?[]const u8 = null;
     var verbose = false;
     var use_gzip = false;
+    var use_xz = false;
+    var use_zstd = false;
     var strip_components: u32 = 0;
 
     var operands: std.ArrayList([]const u8) = .empty;
@@ -29,12 +33,16 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
     while (i < args.len) : (i += 1) {
         const arg = args[i];
         if (std.mem.eql(u8, arg, "--help")) {
-            ctx.stdout.writeAll("Usage: tar [-c|-x|-t] [-z] [-v] [-f ARCHIVE] [-C DIR] [--strip-components=N] [FILE...]\n") catch return 1;
+            ctx.stdout.writeAll("Usage: tar [-c|-x|-t] [-z|-J|--zstd] [-v] [-f ARCHIVE] [-C DIR] [--strip-components=N] [FILE...]\n") catch return 1;
             return 0;
         }
         if (std.mem.eql(u8, arg, "--version")) {
             ctx.stdout.print("tar (zbox) {s}\n", .{build_options.version}) catch return 1;
             return 0;
+        }
+        if (std.mem.eql(u8, arg, "--zstd")) {
+            use_zstd = true;
+            continue;
         }
         if (std.mem.startsWith(u8, arg, "--strip-components=")) {
             strip_components = std.fmt.parseInt(u32, arg["--strip-components=".len..], 10) catch {
@@ -63,6 +71,7 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
                     't' => action = .list,
                     'v' => verbose = true,
                     'z' => use_gzip = true,
+                    'J' => use_xz = true,
                     'p', 'o', 'm' => {},
                     'f' => {
                         if (fi + 1 < flags.len) {
@@ -116,9 +125,15 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
     defer if (opened_dir) work_dir.close(ctx.io);
 
     return switch (action) {
-        .create => runCreate(ctx, work_dir, archive_path, operands.items, use_gzip, verbose),
-        .list => runList(ctx, archive_path, use_gzip, verbose),
-        .extract => runExtract(ctx, work_dir, archive_path, use_gzip, verbose, strip_components),
+        .create => blk: {
+            if (use_xz or use_zstd) {
+                ctx.errPrint("xz/zstd compression is not supported (use -z for gzip)", .{});
+                break :blk 1;
+            }
+            break :blk runCreate(ctx, work_dir, archive_path, operands.items, use_gzip, verbose);
+        },
+        .list => runList(ctx, archive_path, use_gzip, use_xz, use_zstd, verbose),
+        .extract => runExtract(ctx, work_dir, archive_path, use_gzip, use_xz, use_zstd, verbose, strip_components),
         .none => 1,
     };
 }
@@ -236,7 +251,13 @@ fn addPathToTar(
     }
 }
 
-fn readArchiveData(ctx: *Context, archive_path: ?[]const u8, force_gzip: bool) ![]u8 {
+fn readArchiveData(
+    ctx: *Context,
+    archive_path: ?[]const u8,
+    force_gzip: bool,
+    force_xz: bool,
+    force_zstd: bool,
+) ![]u8 {
     var raw_aw: std.Io.Writer.Allocating = .init(ctx.allocator);
     defer raw_aw.deinit();
 
@@ -255,19 +276,35 @@ fn readArchiveData(ctx: *Context, archive_path: ?[]const u8, force_gzip: bool) !
 
     const raw = raw_aw.written();
     const is_gz = force_gzip or (raw.len >= 2 and raw[0] == 0x1f and raw[1] == 0x8b);
-    if (!is_gz) {
+    const is_xz = force_xz or (raw.len >= 6 and std.mem.eql(u8, raw[0..6], &.{ 0xFD, '7', 'z', 'X', 'Z', 0x00 }));
+    const is_zst = force_zstd or (raw.len >= 4 and std.mem.eql(u8, raw[0..4], &.{ 0x28, 0xB5, 0x2F, 0xFD }));
+
+    if (!is_gz and !is_xz and !is_zst) {
         return raw_aw.toOwnedSlice();
     }
 
     var out_aw: std.Io.Writer.Allocating = .init(ctx.allocator);
     errdefer out_aw.deinit();
-    var gz_r: std.Io.Reader = .fixed(raw);
-    try gzip.decompressStream(ctx.allocator, &gz_r, &out_aw.writer);
+    var r: std.Io.Reader = .fixed(raw);
+    if (is_gz) {
+        try gzip.decompressStream(ctx.allocator, &r, &out_aw.writer);
+    } else if (is_xz) {
+        try xz.decompressStream(ctx.allocator, &r, &out_aw.writer);
+    } else {
+        try zstd.decompressStream(ctx.allocator, &r, &out_aw.writer);
+    }
     return out_aw.toOwnedSlice();
 }
 
-fn runList(ctx: *Context, archive_path: ?[]const u8, use_gzip: bool, verbose: bool) u8 {
-    const tar_data = readArchiveData(ctx, archive_path, use_gzip) catch return 1;
+fn runList(
+    ctx: *Context,
+    archive_path: ?[]const u8,
+    use_gzip: bool,
+    use_xz: bool,
+    use_zstd: bool,
+    verbose: bool,
+) u8 {
+    const tar_data = readArchiveData(ctx, archive_path, use_gzip, use_xz, use_zstd) catch return 1;
     defer ctx.allocator.free(tar_data);
 
     var r: std.Io.Reader = .fixed(tar_data);
@@ -301,10 +338,12 @@ fn runExtract(
     work_dir: std.Io.Dir,
     archive_path: ?[]const u8,
     use_gzip: bool,
+    use_xz: bool,
+    use_zstd: bool,
     verbose: bool,
     strip_components: u32,
 ) u8 {
-    const tar_data = readArchiveData(ctx, archive_path, use_gzip) catch return 1;
+    const tar_data = readArchiveData(ctx, archive_path, use_gzip, use_xz, use_zstd) catch return 1;
     defer ctx.allocator.free(tar_data);
 
     if (verbose) {

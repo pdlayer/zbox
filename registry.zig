@@ -114,6 +114,7 @@ pub const applets: []const Applet = blk: {
     if (build_options.enable_split) list = list ++ &[_]Applet{@import("applets/split/main.zig").applet};
     if (build_options.enable_stat) list = list ++ &[_]Applet{@import("applets/stat/main.zig").applet};
     if (build_options.enable_strings) list = list ++ &[_]Applet{@import("applets/strings/main.zig").applet};
+    if (build_options.enable_stty) list = list ++ &[_]Applet{@import("applets/stty/main.zig").applet};
     if (build_options.enable_sync) list = list ++ &[_]Applet{@import("applets/sync/main.zig").applet};
     if (build_options.enable_tac) list = list ++ &[_]Applet{@import("applets/tac/main.zig").applet};
     if (build_options.enable_tail) list = list ++ &[_]Applet{@import("applets/tail/main.zig").applet};
@@ -132,6 +133,8 @@ pub const applets: []const Applet = blk: {
     if (build_options.enable_unexpand) list = list ++ &[_]Applet{@import("applets/unexpand/main.zig").applet};
     if (build_options.enable_uniq) list = list ++ &[_]Applet{@import("applets/uniq/main.zig").applet};
     if (build_options.enable_unlink) list = list ++ &[_]Applet{@import("applets/unlink/main.zig").applet};
+    if (build_options.enable_unxz) list = list ++ &[_]Applet{@import("applets/xz/main.zig").unxz_applet};
+    if (build_options.enable_unzstd) list = list ++ &[_]Applet{@import("applets/zstd/main.zig").unzstd_applet};
     if (build_options.enable_uptime) list = list ++ &[_]Applet{@import("applets/uptime/main.zig").applet};
     if (build_options.enable_watch) list = list ++ &[_]Applet{@import("applets/watch/main.zig").applet};
     if (build_options.enable_wc) list = list ++ &[_]Applet{@import("applets/wc/main.zig").applet};
@@ -139,8 +142,12 @@ pub const applets: []const Applet = blk: {
     if (build_options.enable_whoami) list = list ++ &[_]Applet{@import("applets/whoami/main.zig").applet};
     if (build_options.enable_xargs) list = list ++ &[_]Applet{@import("applets/xargs/main.zig").applet};
     if (build_options.enable_xxd) list = list ++ &[_]Applet{@import("applets/xxd/main.zig").applet};
+    if (build_options.enable_xz) list = list ++ &[_]Applet{@import("applets/xz/main.zig").applet};
+    if (build_options.enable_xzcat) list = list ++ &[_]Applet{@import("applets/xz/main.zig").xzcat_applet};
     if (build_options.enable_yes) list = list ++ &[_]Applet{@import("applets/yes/main.zig").applet};
     if (build_options.enable_zcat) list = list ++ &[_]Applet{@import("applets/gzip/main.zig").zcat_applet};
+    if (build_options.enable_zstd) list = list ++ &[_]Applet{@import("applets/zstd/main.zig").applet};
+    if (build_options.enable_zstdcat) list = list ++ &[_]Applet{@import("applets/zstd/main.zig").zstdcat_applet};
     break :blk list;
 };
 

@@ -328,6 +328,7 @@ test {
     if (build_options.enable_split) _ = @import("applets/split/main.zig");
     if (build_options.enable_stat) _ = @import("applets/stat/main.zig");
     if (build_options.enable_strings) _ = @import("applets/strings/main.zig");
+    if (build_options.enable_stty) _ = @import("applets/stty/main.zig");
     if (build_options.enable_sync) _ = @import("applets/sync/main.zig");
     if (build_options.enable_tac) _ = @import("applets/tac/main.zig");
     if (build_options.enable_tail) _ = @import("applets/tail/main.zig");
@@ -353,5 +354,7 @@ test {
     if (build_options.enable_whoami) _ = @import("applets/whoami/main.zig");
     if (build_options.enable_xargs) _ = @import("applets/xargs/main.zig");
     if (build_options.enable_xxd) _ = @import("applets/xxd/main.zig");
+    if (build_options.enable_xz or build_options.enable_unxz or build_options.enable_xzcat) _ = @import("applets/xz/main.zig");
     if (build_options.enable_yes) _ = @import("applets/yes/main.zig");
+    if (build_options.enable_zstd or build_options.enable_unzstd or build_options.enable_zstdcat) _ = @import("applets/zstd/main.zig");
 }

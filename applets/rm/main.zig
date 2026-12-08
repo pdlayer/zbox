@@ -17,6 +17,8 @@ const help_text =
     \\  -f, --force           ignore nonexistent files and arguments, never prompt
     \\  -r, -R, --recursive   remove directories and their contents recursively
     \\  -d, --dir             remove empty directories
+    \\      --preserve-root   do not remove '/' (default)
+    \\      --no-preserve-root do not treat '/' specially
     \\  -v, --verbose         explain what is being done
     \\      --help            display this help and exit
     \\      --version         output version information and exit
@@ -28,6 +30,8 @@ const options = [_]args_mod.Option{
     .{ .short = 'r', .long = "recursive" },
     .{ .short = 'R' },
     .{ .short = 'd', .long = "dir" },
+    .{ .long = "preserve-root" },
+    .{ .long = "no-preserve-root" },
     .{ .short = 'v', .long = "verbose" },
     .{ .long = "help" },
     .{ .long = "version" },
@@ -37,6 +41,7 @@ pub const RmOpts = struct {
     force: bool = false,
     recursive: bool = false,
     empty_dir: bool = false,
+    preserve_root: bool = true,
     verbose: bool = false,
 };
 
@@ -57,6 +62,14 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
                     if (std.mem.eql(u8, long, "version")) {
                         ctx.stdout.print("rm (zbox) {s}\n", .{build_options.version}) catch return 1;
                         return 0;
+                    }
+                    if (std.mem.eql(u8, long, "preserve-root")) {
+                        opts.preserve_root = true;
+                        continue;
+                    }
+                    if (std.mem.eql(u8, long, "no-preserve-root")) {
+                        opts.preserve_root = false;
+                        continue;
                     }
                 }
                 if (m.opt.short) |ch| switch (ch) {
@@ -91,11 +104,25 @@ pub fn run(ctx: *Context, args: []const []const u8) u8 {
 }
 
 pub fn removePath(ctx: *Context, path: []const u8, opts: RmOpts) bool {
-    const trimmed = std.mem.trimEnd(u8, path, "/");
-    const base = std.fs.path.basename(trimmed);
-    if (std.mem.eql(u8, base, ".") or std.mem.eql(u8, base, "..") or std.mem.eql(u8, path, "/")) {
-        ctx.errPrint("refusing to remove '{s}'", .{path});
+    if (path.len == 0) {
+        if (opts.force) return true;
+        ctx.errPrint("cannot remove '': No such file or directory", .{});
         return false;
+    }
+
+    const trimmed = std.mem.trimEnd(u8, path, "/");
+    if (trimmed.len == 0) {
+        // Path consists solely of '/' characters (e.g. "/", "///").
+        if (opts.preserve_root) {
+            ctx.errPrint("it is dangerous to operate recursively on '{s}'", .{path});
+            return false;
+        }
+    } else {
+        const base = std.fs.path.basename(trimmed);
+        if (std.mem.eql(u8, base, ".") or std.mem.eql(u8, base, "..")) {
+            ctx.errPrint("refusing to remove '.' or '..' directory: skipping '{s}'", .{path});
+            return false;
+        }
     }
 
     const st = ctx.cwd.statFile(ctx.io, path, .{ .follow_symlinks = false }) catch |err| {
@@ -103,6 +130,15 @@ pub fn removePath(ctx: *Context, path: []const u8, opts: RmOpts) bool {
         ctx.errFile(path, err);
         return false;
     };
+
+    if (st.kind == .directory and opts.recursive and opts.preserve_root) {
+        if (std.Io.Dir.cwd().statFile(ctx.io, "/", .{ .follow_symlinks = true })) |root_st| {
+            if (st.inode == root_st.inode) {
+                ctx.errPrint("it is dangerous to operate recursively on '{s}' (same as '/')", .{path});
+                return false;
+            }
+        } else |_| {}
+    }
 
     if (st.kind == .directory) {
         if (opts.recursive) {
@@ -168,4 +204,12 @@ test "rm removes files, trees with -r, and ignores missing with -f" {
     try std.testing.expectEqual(@as(u8, 0), run(&ctx, &.{"single.txt"}));
     try std.testing.expectEqual(@as(u8, 0), run(&ctx, &.{ "-rf", "dir", "nonexistent" }));
     try std.testing.expectError(error.FileNotFound, tmp.dir.statFile(std.testing.io, "dir", .{}));
+
+    // Safety refusals: ., .., /, ///, sub/., sub/..
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", "." }));
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", ".." }));
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", "/" }));
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", "///" }));
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", "sub/." }));
+    try std.testing.expectEqual(@as(u8, 1), run(&ctx, &.{ "-rf", "sub/.." }));
 }

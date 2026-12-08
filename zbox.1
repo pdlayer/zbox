@@ -26,7 +26,7 @@
 .Sh DESCRIPTION
 .Nm
 is a single static PIE multicall binary written in pure Zig (no libc, no
-external dependencies) implementing 131 POSIX and GNU-flavored coreutils,
+external dependencies) implementing 138 POSIX and GNU-flavored coreutils,
 text processing, archiving, and system utilities.
 .Pp
 When invoked via a symlink whose basename matches an applet name,
@@ -66,7 +66,8 @@ whose target basename is
 .Ic chgrp , chmod , chown , cmp , cp , dd , df , diff , du , fallocate ,
 .Ic find , gunzip , gzip , install , link , ln , ls , mkdir , mkfifo , mknod ,
 .Ic mktemp , mv , patch , pathchk , pwd , readlink , realpath , rm , rmdir ,
-.Ic shred , split , stat , sync , tar , touch , truncate , unlink , zcat
+.Ic shred , split , stat , sync , tar , touch , truncate , unlink , unxz ,
+.Ic unzstd , xz , xzcat , zcat , zstd , zstdcat
 .Ss Text, Data, and Regex Processing
 .Ic awk , cal , cat , column , comm , cut , echo , egrep , expand , factor ,
 .Ic fgrep , fmt , fold , grep , hd , head , hexdump , join , nl , od , paste ,
@@ -79,8 +80,8 @@ whose target basename is
 .Ic [ , arch , basename , chroot , clear , date , dirname , env , expr ,
 .Ic false , flock , free , getopt , groups , hostname , id , kill , killall ,
 .Ic logname , nice , nohup , nproc , pgrep , pidof , pkill , printenv ,
-.Ic ps , renice , seq , setsid , sleep , test , time , timeout , true , tty ,
-.Ic uname , uptime , watch , which , whoami , xargs , yes
+.Ic ps , renice , seq , setsid , sleep , stty , test , time , timeout , true ,
+.Ic tty , uname , uptime , watch , which , whoami , xargs , yes
 .Sh EXAMPLES
 Run an applet directly:
 .Bd -literal -offset indent
