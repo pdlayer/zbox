@@ -23,6 +23,12 @@ pub const fgrep_applet: Applet = .{
     .run = runFgrep,
 };
 
+pub const rgrep_applet: Applet = .{
+    .name = "rgrep",
+    .summary = "recursively search directories for matching lines",
+    .run = runRgrep,
+};
+
 const help_text =
     \\Usage: grep [OPTION]... PATTERNS [FILE]...
     \\Search for PATTERNS in each FILE (or standard input).
@@ -113,19 +119,23 @@ const CompiledPattern = union(enum) {
 };
 
 pub fn runGrep(ctx: *Context, args: []const []const u8) u8 {
-    return runWithDefaultMode(ctx, args, .bre);
+    return runWithDefaults(ctx, args, .bre, false);
 }
 
 pub fn runEgrep(ctx: *Context, args: []const []const u8) u8 {
-    return runWithDefaultMode(ctx, args, .ere);
+    return runWithDefaults(ctx, args, .ere, false);
 }
 
 pub fn runFgrep(ctx: *Context, args: []const []const u8) u8 {
-    return runWithDefaultMode(ctx, args, .fixed);
+    return runWithDefaults(ctx, args, .fixed, false);
 }
 
-fn runWithDefaultMode(ctx: *Context, args: []const []const u8, default_mode: MatchMode) u8 {
-    var flags: Flags = .{ .mode = default_mode };
+pub fn runRgrep(ctx: *Context, args: []const []const u8) u8 {
+    return runWithDefaults(ctx, args, .bre, true);
+}
+
+fn runWithDefaults(ctx: *Context, args: []const []const u8, default_mode: MatchMode, default_recursive: bool) u8 {
+    var flags: Flags = .{ .mode = default_mode, .recursive = default_recursive };
     var raw_patterns: std.ArrayList([]const u8) = .empty;
     defer raw_patterns.deinit(ctx.allocator);
 

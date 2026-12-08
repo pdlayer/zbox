@@ -273,6 +273,7 @@ test {
     if (build_options.enable_gzip or build_options.enable_gunzip or build_options.enable_zcat) _ = @import("applets/gzip/main.zig");
     if (build_options.enable_head) _ = @import("applets/head/main.zig");
     if (build_options.enable_hexdump or build_options.enable_hd) _ = @import("applets/hexdump/main.zig");
+    if (build_options.enable_hostid) _ = @import("applets/hostid/main.zig");
     if (build_options.enable_hostname) _ = @import("applets/hostname/main.zig");
     if (build_options.enable_id) _ = @import("applets/id/main.zig");
     if (build_options.enable_install) _ = @import("applets/install/main.zig");
@@ -282,7 +283,8 @@ test {
     if (build_options.enable_link) _ = @import("applets/link/main.zig");
     if (build_options.enable_ln) _ = @import("applets/ln/main.zig");
     if (build_options.enable_logname) _ = @import("applets/logname/main.zig");
-    if (build_options.enable_ls) _ = @import("applets/ls/main.zig");
+    if (build_options.enable_ls or build_options.enable_dir or build_options.enable_vdir) _ = @import("applets/ls/main.zig");
+    if (build_options.enable_mcookie) _ = @import("applets/mcookie/main.zig");
     if (build_options.enable_md5) _ = @import("applets/md5/main.zig");
     if (build_options.enable_md5sum) _ = @import("applets/md5sum/main.zig");
     if (build_options.enable_mkdir) _ = @import("applets/mkdir/main.zig");
@@ -315,9 +317,11 @@ test {
     if (build_options.enable_setsid) _ = @import("applets/setsid/main.zig");
     if (build_options.enable_sha1) _ = @import("applets/sha1/main.zig");
     if (build_options.enable_sha1sum) _ = @import("applets/sha1sum/main.zig");
+    if (build_options.enable_sha224) _ = @import("applets/sha224/main.zig");
     if (build_options.enable_sha224sum) _ = @import("applets/sha224sum/main.zig");
     if (build_options.enable_sha256) _ = @import("applets/sha256/main.zig");
     if (build_options.enable_sha256sum) _ = @import("applets/sha256sum/main.zig");
+    if (build_options.enable_sha384) _ = @import("applets/sha384/main.zig");
     if (build_options.enable_sha384sum) _ = @import("applets/sha384sum/main.zig");
     if (build_options.enable_sha512) _ = @import("applets/sha512/main.zig");
     if (build_options.enable_sha512sum) _ = @import("applets/sha512sum/main.zig");
@@ -329,6 +333,7 @@ test {
     if (build_options.enable_stat) _ = @import("applets/stat/main.zig");
     if (build_options.enable_strings) _ = @import("applets/strings/main.zig");
     if (build_options.enable_stty) _ = @import("applets/stty/main.zig");
+    if (build_options.enable_sum) _ = @import("applets/sum/main.zig");
     if (build_options.enable_sync) _ = @import("applets/sync/main.zig");
     if (build_options.enable_tac) _ = @import("applets/tac/main.zig");
     if (build_options.enable_tail) _ = @import("applets/tail/main.zig");

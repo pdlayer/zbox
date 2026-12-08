@@ -23,6 +23,12 @@ pub const zcat_applet: Applet = .{
     .run = runZcat,
 };
 
+pub const gzcat_applet: Applet = .{
+    .name = "gzcat",
+    .summary = "decompress gzip files to standard output",
+    .run = runZcat,
+};
+
 const options = [_]args_mod.Option{
     .{ .short = 'd', .long = "decompress" },
     .{ .short = 'c', .long = "stdout" },

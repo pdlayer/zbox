@@ -13,6 +13,18 @@ pub const applet: Applet = .{
     .run = run,
 };
 
+pub const dir_applet: Applet = .{
+    .name = "dir",
+    .summary = "list directory contents",
+    .run = run,
+};
+
+pub const vdir_applet: Applet = .{
+    .name = "vdir",
+    .summary = "list directory contents in long format",
+    .run = runVdir,
+};
+
 const help_text =
     \\Usage: ls [OPTION]... [FILE]...
     \\List information about the FILEs (the current directory by default).
@@ -125,7 +137,15 @@ const Entry = struct {
 };
 
 pub fn run(ctx: *Context, args: []const []const u8) u8 {
-    var flags: Flags = .{};
+    return runWithFlags(ctx, args, .{});
+}
+
+pub fn runVdir(ctx: *Context, args: []const []const u8) u8 {
+    return runWithFlags(ctx, args, .{ .long_format = true });
+}
+
+fn runWithFlags(ctx: *Context, args: []const []const u8, initial_flags: Flags) u8 {
+    var flags: Flags = initial_flags;
     var paths: std.ArrayList([]const u8) = .empty;
     defer paths.deinit(ctx.allocator);
 

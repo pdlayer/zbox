@@ -58,12 +58,12 @@ install -Dm755 zig-out/bin/zbox "$DESTDIR/usr/bin/zbox"
 ./zig-out/bin/zbox --install --relative "$DESTDIR/usr/bin"
 ```
 
-## Applets (138)
+## Applets (147)
 
-- **File, archive & compression**: `chgrp`, `chmod`, `chown`, `cmp`, `cp`, `dd`, `df`, `diff`, `du`, `fallocate`, `find`, `gunzip`, `gzip`, `install`, `link`, `ln`, `ls`, `mkdir`, `mkfifo`, `mknod`, `mktemp`, `mv`, `patch`, `pathchk`, `pwd`, `readlink`, `realpath`, `rm`, `rmdir`, `shred`, `split`, `stat`, `sync`, `tar`, `touch`, `truncate`, `unlink`, `unxz`, `unzstd`, `xz`, `xzcat`, `zcat`, `zstd`, `zstdcat`
-- **Text, data & regex processing**: `awk`, `cal`, `cat`, `column`, `comm`, `cut`, `echo`, `egrep`, `expand`, `factor`, `fgrep`, `fmt`, `fold`, `grep`, `hd`, `head`, `hexdump`, `join`, `nl`, `od`, `paste`, `printf`, `rev`, `sed`, `shuf`, `sort`, `strings`, `tac`, `tail`, `tee`, `tr`, `tsort`, `unexpand`, `uniq`, `wc`, `xxd`
-- **Hashes & encoding**: `b2sum`, `base32`, `base64`, `cksum`, `md5`, `md5sum`, `sha1`, `sha1sum`, `sha224sum`, `sha256`, `sha256sum`, `sha384sum`, `sha512`, `sha512sum`
-- **System, processes & shell**: `[`, `arch`, `basename`, `chroot`, `clear`, `date`, `dirname`, `env`, `expr`, `false`, `flock`, `free`, `getopt`, `groups`, `hostname`, `id`, `kill`, `killall`, `logname`, `nice`, `nohup`, `nproc`, `pgrep`, `pidof`, `pkill`, `printenv`, `ps`, `renice`, `seq`, `setsid`, `sleep`, `stty`, `test`, `time`, `timeout`, `true`, `tty`, `uname`, `uptime`, `watch`, `which`, `whoami`, `xargs`, `yes`
+- **File, archive & compression**: `chgrp`, `chmod`, `chown`, `cmp`, `cp`, `dd`, `df`, `diff`, `dir`, `du`, `fallocate`, `find`, `gunzip`, `gzcat`, `gzip`, `install`, `link`, `ln`, `ls`, `mkdir`, `mkfifo`, `mknod`, `mktemp`, `mv`, `patch`, `pathchk`, `pwd`, `readlink`, `realpath`, `rm`, `rmdir`, `shred`, `split`, `stat`, `sync`, `tar`, `touch`, `truncate`, `unlink`, `unxz`, `unzstd`, `vdir`, `xz`, `xzcat`, `zcat`, `zstd`, `zstdcat`
+- **Text, data & regex processing**: `awk`, `cal`, `cat`, `column`, `comm`, `cut`, `echo`, `egrep`, `expand`, `factor`, `fgrep`, `fmt`, `fold`, `grep`, `hd`, `head`, `hexdump`, `join`, `nl`, `od`, `paste`, `printf`, `rev`, `rgrep`, `sed`, `shuf`, `sort`, `strings`, `tac`, `tail`, `tee`, `tr`, `tsort`, `unexpand`, `uniq`, `wc`, `xxd`
+- **Hashes & encoding**: `b2sum`, `base32`, `base64`, `cksum`, `md5`, `md5sum`, `sha1`, `sha1sum`, `sha224`, `sha224sum`, `sha256`, `sha256sum`, `sha384`, `sha384sum`, `sha512`, `sha512sum`, `sum`
+- **System, processes & shell**: `[`, `arch`, `basename`, `chroot`, `clear`, `date`, `dirname`, `env`, `expr`, `false`, `flock`, `free`, `getopt`, `groups`, `hostid`, `hostname`, `id`, `kill`, `killall`, `logname`, `mcookie`, `nice`, `nohup`, `nproc`, `pgrep`, `pidof`, `pkill`, `printenv`, `ps`, `renice`, `seq`, `setsid`, `sleep`, `stty`, `test`, `time`, `timeout`, `true`, `tty`, `uname`, `uptime`, `watch`, `which`, `whoami`, `xargs`, `yes`
 
 ## License
 

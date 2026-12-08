@@ -30,6 +30,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "dd", .opt_name = "dd" },
     .{ .cli_name = "df", .opt_name = "df" },
     .{ .cli_name = "diff", .opt_name = "diff" },
+    .{ .cli_name = "dir", .opt_name = "dir" },
     .{ .cli_name = "dirname", .opt_name = "dirname" },
     .{ .cli_name = "du", .opt_name = "du" },
     .{ .cli_name = "echo", .opt_name = "echo" },
@@ -50,10 +51,12 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "grep", .opt_name = "grep" },
     .{ .cli_name = "groups", .opt_name = "groups" },
     .{ .cli_name = "gunzip", .opt_name = "gunzip" },
+    .{ .cli_name = "gzcat", .opt_name = "gzcat" },
     .{ .cli_name = "gzip", .opt_name = "gzip" },
     .{ .cli_name = "hd", .opt_name = "hd" },
     .{ .cli_name = "head", .opt_name = "head" },
     .{ .cli_name = "hexdump", .opt_name = "hexdump" },
+    .{ .cli_name = "hostid", .opt_name = "hostid" },
     .{ .cli_name = "hostname", .opt_name = "hostname" },
     .{ .cli_name = "id", .opt_name = "id" },
     .{ .cli_name = "install", .opt_name = "install" },
@@ -64,6 +67,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "ln", .opt_name = "ln" },
     .{ .cli_name = "logname", .opt_name = "logname" },
     .{ .cli_name = "ls", .opt_name = "ls" },
+    .{ .cli_name = "mcookie", .opt_name = "mcookie" },
     .{ .cli_name = "md5", .opt_name = "md5" },
     .{ .cli_name = "md5sum", .opt_name = "md5sum" },
     .{ .cli_name = "mkdir", .opt_name = "mkdir" },
@@ -90,6 +94,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "realpath", .opt_name = "realpath" },
     .{ .cli_name = "renice", .opt_name = "renice" },
     .{ .cli_name = "rev", .opt_name = "rev" },
+    .{ .cli_name = "rgrep", .opt_name = "rgrep" },
     .{ .cli_name = "rm", .opt_name = "rm" },
     .{ .cli_name = "rmdir", .opt_name = "rmdir" },
     .{ .cli_name = "sed", .opt_name = "sed" },
@@ -97,9 +102,11 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "setsid", .opt_name = "setsid" },
     .{ .cli_name = "sha1", .opt_name = "sha1" },
     .{ .cli_name = "sha1sum", .opt_name = "sha1sum" },
+    .{ .cli_name = "sha224", .opt_name = "sha224" },
     .{ .cli_name = "sha224sum", .opt_name = "sha224sum" },
     .{ .cli_name = "sha256", .opt_name = "sha256" },
     .{ .cli_name = "sha256sum", .opt_name = "sha256sum" },
+    .{ .cli_name = "sha384", .opt_name = "sha384" },
     .{ .cli_name = "sha384sum", .opt_name = "sha384sum" },
     .{ .cli_name = "sha512", .opt_name = "sha512" },
     .{ .cli_name = "sha512sum", .opt_name = "sha512sum" },
@@ -111,6 +118,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "stat", .opt_name = "stat" },
     .{ .cli_name = "strings", .opt_name = "strings" },
     .{ .cli_name = "stty", .opt_name = "stty" },
+    .{ .cli_name = "sum", .opt_name = "sum" },
     .{ .cli_name = "sync", .opt_name = "sync" },
     .{ .cli_name = "tac", .opt_name = "tac" },
     .{ .cli_name = "tail", .opt_name = "tail" },
@@ -132,6 +140,7 @@ const all_applets = [_]AppletDef{
     .{ .cli_name = "unxz", .opt_name = "unxz" },
     .{ .cli_name = "unzstd", .opt_name = "unzstd" },
     .{ .cli_name = "uptime", .opt_name = "uptime" },
+    .{ .cli_name = "vdir", .opt_name = "vdir" },
     .{ .cli_name = "watch", .opt_name = "watch" },
     .{ .cli_name = "wc", .opt_name = "wc" },
     .{ .cli_name = "which", .opt_name = "which" },
@@ -163,7 +172,7 @@ pub fn build(b: *std.Build) void {
     ) orelse "auto";
 
     const build_options = b.addOptions();
-    build_options.addOption([]const u8, "version", "0.8.0");
+    build_options.addOption([]const u8, "version", "0.9.0");
 
     var enabled: [all_applets.len]bool = @splat(false);
     if (std.mem.eql(u8, applets_opt, "all")) {
